@@ -1,4 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+@font-face {
+    font-family: 'Space Grotesk';
+    font-weight: 300 700;
+    src: url('webfonts/space.woff2') format('woff2');
+    font-display: swap;
+}
 
 body {
     background: radial-gradient(circle at center, #0a0a0a 0%, #000000 100%);
@@ -389,3 +394,19 @@ body * {
     }
 }
 
+
+/* Keep the settings popover reachable across the hover gap. */
+[class~="group/settings"] { padding-bottom: 10px; }
+[class~="group/settings"]:focus-within > div { visibility: visible; opacity: 1; transform: none; }
+.skin-gallery button:focus-visible { opacity: 1; }
+@media (hover:none) {
+    .skin-gallery button { opacity: 1; }
+    #osu-cursor { display: none !important; }
+}
+@media (max-width: 680px) {
+    nav.sticky { gap: 2px; padding: 4px; max-width: calc(100% - 44px); margin-left: 0; width: 100%; }
+    .nav-btn { flex: 1 1 auto; white-space: nowrap; padding: 10px 2px; font-size: clamp(9px, 2.7vw, 13px); }
+    #tab-setup .grid.grid-cols-3 { gap: 4px; }
+    #tab-setup .grid.grid-cols-3 > div { padding: 4px; }
+    #tab-setup > div:first-child > div:last-child { display: none; }
+}

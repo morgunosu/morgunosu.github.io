@@ -1,7 +1,8 @@
 const DISCORD_ID = "1193659050878054551";
 const cursor = document.getElementById('osu-cursor');
 let mouseX = 0, mouseY = 0, isMoving = false;
-let cursorEnabled = localStorage.getItem('customCursor') !== 'false';
+let cursorEnabled = true;
+try { cursorEnabled = localStorage.getItem('customCursor') !== 'false'; } catch {}
 window.topScoresData = [];
 window.visibleScoresCount = 5;
 window.userRankHistory = []; 
@@ -55,7 +56,7 @@ requestAnimationFrame(updateCursorLoop);
 
 window.toggleCursor = function() {
     cursorEnabled = !cursorEnabled;
-    localStorage.setItem('customCursor', cursorEnabled);
+    try { localStorage.setItem('customCursor', cursorEnabled); } catch {}
     updateCursorUI();
 }
 
@@ -81,6 +82,11 @@ window.switchTab = function(t) {
 }
 
 function performSwitch(t) {
+    if (t !== 'stream' && isTesting) toggleTestState();
+    if (binding) {
+        document.getElementById('bind-'+binding).textContent='Change key';
+        binding=null;
+    }
     document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active')); 
     document.querySelectorAll('.nav-btn').forEach(e=>e.classList.remove('active')); 
     document.getElementById('tab-'+t).classList.add('active'); 
@@ -93,10 +99,10 @@ function performSwitch(t) {
 }
 
 window.copyDiscord = function() { 
-    navigator.clipboard.writeText(".morgun.").then(()=>{ 
+    Promise.resolve().then(()=>navigator.clipboard.writeText(".morgun.")).then(()=>{ 
         var t=document.getElementById("toast"); t.className="show"; 
         setTimeout(()=>t.className=t.className.replace("show",""),3000); 
-    }); 
+    }).catch(()=>prompt("Discord", ".morgun."));
 }
 
 async function loadTopScores() {
@@ -327,12 +333,19 @@ function drawRankGraph(history) {
 
 function initLanyard() {
     const ws = new WebSocket('wss://api.lanyard.rest/socket');
+    let heartbeat;
     ws.onopen = () => { ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: DISCORD_ID } })); };
     ws.onmessage = (event) => {
         const data = JSON.parse(event.data);
+        if (data.op === 1) {
+            clearInterval(heartbeat);
+            heartbeat = setInterval(()=> {
+                if(ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({op:3}));
+            },data.d.heartbeat_interval);
+        }
         if (data.t === 'INIT_STATE' || data.t === 'PRESENCE_UPDATE') { updateLanyardUI(data.d); }
     };
-    ws.onclose = () => { setTimeout(initLanyard, 5000); };
+    ws.onclose = () => { clearInterval(heartbeat); setTimeout(initLanyard, 5000); };
 }
 
 function updateLanyardUI(d) {
@@ -446,3 +459,17 @@ document.querySelectorAll('.skin-gallery').forEach(gallery => {
 });
 
 initLanyard();
+
+setLimitType('time');
+manualReset();
+document.querySelectorAll('.pad').forEach((pad,i)=>{
+    const key='k'+(i+1);
+    pad.onpointerdown=e=>{
+        if(!isTesting || e.pointerType==='mouse') return;
+        e.preventDefault();
+        pad.setPointerCapture(e.pointerId);
+        handleInput(key,true);
+    };
+    pad.onlostpointercapture=()=>handleInput(key,false);
+});
+window.addEventListener('blur',()=>{ if(isTesting) toggleTestState(); });

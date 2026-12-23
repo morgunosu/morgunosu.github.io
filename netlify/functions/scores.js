@@ -35,6 +35,7 @@ exports.handler = async function(event, context) {
         
         if (type === 'user') {
             const userRes = await fetch(`https://osu.ppy.sh/api/v2/users/${USER_ID}/osu`, { headers });
+            if (!userRes.ok) throw Error('User unavailable');
             const user = await userRes.json();
             const s = user.statistics || {};
             
@@ -70,7 +71,7 @@ exports.handler = async function(event, context) {
             const responseData = recent.map(s => ({
                 rank: s.rank,
                 mods: s.mods.map(m => m.acronym || m),
-                created_at: s.created_at,
+                created_at: s.ended_at || s.created_at,
                 beatmap: { title: s.beatmapset.title, version: s.beatmap.version, url: s.beatmap.url }
             }));
             return { statusCode: 200, body: JSON.stringify(responseData) };
@@ -88,7 +89,7 @@ exports.handler = async function(event, context) {
             score_lazer: s.total_score || s.score || 0,
             max_combo: s.max_combo,
             mods: s.mods.map(m => m.acronym || m),
-            date_iso: s.created_at,
+            date_iso: s.ended_at || s.created_at,
             stats: { great: (s.statistics.great||0)+(s.statistics.perfect||0), ok: (s.statistics.ok||0)+(s.statistics.good||0), meh: s.statistics.meh||0, miss: s.statistics.miss||0 },
             beatmap: {
                 title: s.beatmapset.title,

@@ -28,18 +28,9 @@
     
     <link rel="icon" href="img/icon.png" type="image/png">
     <link rel="apple-touch-icon" href="img/icon.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: { extend: { fontFamily: { sans: ['Space Grotesk', 'sans-serif'] }, colors: { discord: '#5865F2', osu: '#ff66aa' } } }
-        }
-    </script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/tailwind.css">
+    <link rel="stylesheet" href="css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <script>
-        setTimeout(() => { document.body.style.visibility = 'visible'; document.body.style.opacity = '1'; }, 2000);
-        window.addEventListener('load', () => { document.body.style.visibility = 'visible'; document.body.style.opacity = '1'; });
-    </script>
 </head>
 <body class="flex flex-col items-center justify-start p-4 md:p-8 relative selection:bg-indigo-500 selection:text-white">
     <div id="osu-cursor"><img src="data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='60' cy='60' r='22' fill='%23FF66AA' fill-opacity='0.9'/%3E%3Ccircle cx='60' cy='60' r='18' stroke='white' stroke-width='3'/%3E%3C/svg%3E"></div>
@@ -52,7 +43,7 @@
     <div class="bg-noise"></div>
 
     <div class="fixed top-4 right-4 z-50 group/settings">
-        <button class="w-10 h-10 bg-black/40 backdrop-blur-md rounded-full border border-white/10 text-white hover:bg-white/10 transition-all flex items-center justify-center">
+        <button aria-label="Settings" class="w-10 h-10 bg-black/40 backdrop-blur-md rounded-full border border-white/10 text-white hover:bg-white/10 transition-all flex items-center justify-center">
             <i class="fas fa-cog group-hover/settings:rotate-90 transition-transform duration-500"></i>
         </button>
         <div class="absolute right-0 mt-2 w-48 bg-[#141417] border border-white/10 rounded-xl shadow-2xl p-2 opacity-0 invisible group-hover/settings:opacity-100 group-hover/settings:visible transition-all transform origin-top-right scale-95 group-hover/settings:scale-100">
@@ -142,7 +133,7 @@
                 
                 <div class="bento-card col-span-2 p-5 hover:border-pink-500/50 group flex flex-col h-full">
                     <div class="flex justify-between"><i class="fas fa-pen-nib text-2xl text-gray-600 group-hover:text-pink-400 transition-colors mb-2"></i><div><p class="text-[10px] text-gray-500 uppercase font-bold">Tablet</p><h4 class="font-bold text-white leading-tight">Wacom CTL-472</h4></div></div>
-                    <div class="relative h-[200px] w-full bg-black/20 rounded-xl mt-4 overflow-hidden border border-white/5"><img src="https://morgun.s-ul.eu/bFmoHgS9" class="w-full h-full object-contain p-4"></div>
+                    <div class="relative h-[200px] w-full bg-black/20 rounded-xl mt-4 overflow-hidden border border-white/5"><img alt="Wacom CTL-472" src="https://morgun.s-ul.eu/bFmoHgS9" onerror="this.parentElement.hidden=true" class="w-full h-full object-contain p-4"></div>
                     <div class="mt-4 pt-4 border-t border-white/10">
                         <div class="mb-3">
                             <p class="text-[10px] font-bold text-pink-400 mb-1 uppercase">Driver</p>
@@ -216,4 +207,69 @@
                 <div class="group relative bg-white/5 border border-white/5 rounded-2xl p-3 hover:bg-white/10 hover:border-indigo-500/30 transition-all duration-300">
                     <div class="skin-gallery aspect-video w-full rounded-xl overflow-hidden relative mb-4 border border-white/5 shadow-lg group-hover:shadow-indigo-500/20 transition-all duration-500" data-images="img/skin-ashecho.webp|img/skin-ashecho-2.webp|img/skin-ashecho-3.webp">
                         <img src="img/skin-ashecho.webp" alt="Ashecho v1 osu! skin" class="skin-gallery-image object-cover w-full h-full scale-[1.2] transition-transform duration-500">
-                        <button type="button" aria-label="Previous image" onclick="event.prevent
+                        <button type="button" aria-label="Previous image" onclick="event.preventDefault(); event.stopPropagation(); window.changeSkinImage(this, -1)" class="skin-gallery-prev absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/70 text-white opacity-0 group-hover:opacity-100 transition-opacity">&#8249;</button>
+                        <button type="button" aria-label="Next image" onclick="event.preventDefault(); event.stopPropagation(); window.changeSkinImage(this, 1)" class="skin-gallery-next absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/70 text-white opacity-0 group-hover:opacity-100 transition-opacity">&#8250;</button>
+                        <span class="skin-gallery-counter absolute bottom-2 left-1/2 -translate-x-1/2 bg-black/70 text-[10px] px-2 py-0.5 rounded text-white">1 / 3</span>
+                        <div class="absolute inset-0 bg-indigo-500/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-100 group-hover:text-indigo-400 transition-colors">Ashecho v1</h3>
+                </div>
+                <div class="group relative bg-white/5 border border-white/5 rounded-2xl p-3 hover:bg-white/10 hover:border-indigo-500/30 transition-all duration-300">
+                    <div class="skin-gallery aspect-video w-full rounded-xl overflow-hidden relative mb-4 border border-white/5 shadow-lg group-hover:shadow-indigo-500/20 transition-all duration-500" data-images="img/skin-rafis.webp|img/skin-rafis-2.webp|img/skin-rafis-3.webp">
+                        <img src="img/skin-rafis.webp" alt="Rafis osu! skin" class="skin-gallery-image object-cover w-full h-full scale-[1.2] transition-transform duration-500">
+                        <button type="button" aria-label="Previous image" onclick="event.preventDefault(); event.stopPropagation(); window.changeSkinImage(this, -1)" class="skin-gallery-prev absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/70 text-white opacity-0 group-hover:opacity-100 transition-opacity">&#8249;</button>
+                        <button type="button" aria-label="Next image" onclick="event.preventDefault(); event.stopPropagation(); window.changeSkinImage(this, 1)" class="skin-gallery-next absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/70 text-white opacity-0 group-hover:opacity-100 transition-opacity">&#8250;</button>
+                        <span class="skin-gallery-counter absolute bottom-2 left-1/2 -translate-x-1/2 bg-black/70 text-[10px] px-2 py-0.5 rounded text-white">1 / 3</span>
+                        <div class="absolute inset-0 bg-indigo-500/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-100 group-hover:text-indigo-400 transition-colors">Rafis</h3>
+                </div>
+            </div>
+        </div>
+        <div id="tab-stream" class="tab-content">
+            <h2 class="text-3xl font-bold mb-8"><i class="fas fa-wave-square text-indigo-400 text-xl mr-3"></i>BPM Test</h2>
+            <div class="grid lg:grid-cols-3 gap-4">
+                <div class="bento-card lg:col-span-2 p-5">
+                    <div id="controls" class="flex flex-wrap gap-2 items-center mb-6">
+                        <button class="text-sm bg-white/5 rounded-lg px-3 py-2" onclick="toggleInputMode()"><i id="mode-icon" class="fas fa-keyboard"></i> <span id="mode-text">Keyboard</span></button>
+                        <button id="lim-none" onclick="setLimitType('none')">Unlimited</button>
+                        <button id="lim-time" onclick="setLimitType('time')">Seconds</button>
+                        <button id="lim-clicks" onclick="setLimitType('clicks')">Taps</button>
+                        <input id="limit-value" type="number" min="1" value="10" aria-label="Limit" class="w-20 text-sm bg-white/5 rounded-lg p-2">
+                    </div>
+                    <div class="grid grid-cols-3 text-center text-xs text-gray-400 mb-4">
+                        <div>BPM<div id="val-bpm" class="font-bold text-xl text-indigo-400">0</div></div>
+                        <div>Unstable rate<div id="val-ur" class="font-bold text-xl text-white">0.00</div></div>
+                        <div>Time<div id="val-time" class="font-bold text-lg text-white">0 s</div></div>
+                    </div>
+                    <div class="h-44 rounded-xl overflow-hidden"><canvas class="w-full h-full" id="bpmChart"></canvas></div>
+                    <div class="h-8 mb-4"><canvas class="w-full h-full" id="errorBar"></canvas></div>
+                    <div class="flex gap-6 justify-center">
+                        <div class="text-center text-sm">
+                            <button id="k1-visual" class="key-display pad touch-none select-none">Z</button>
+                            <div id="count-k1" class="my-2">0</div>
+                            <button id="bind-k1" class="text-xs text-gray-400" onclick="bindKey('k1')">Change key</button>
+                        </div>
+                        <div class="text-center text-sm">
+                            <button id="k2-visual" class="key-display pad touch-none select-none">X</button>
+                            <div id="count-k2" class="my-2">0</div>
+                            <button id="bind-k2" class="text-xs text-gray-400" onclick="bindKey('k2')">Change key</button>
+                        </div>
+                    </div>
+                    <div class="flex justify-center flex-wrap gap-4 mt-6">
+                        <button id="btn-start" onclick="toggleTestState()" class="bg-green-500 text-black px-8 py-2 rounded-lg text-xs font-black tracking-widest">START</button>
+                        <button onclick="manualReset()" class="text-sm">Reset</button>
+                        <button id="btn-download" disabled onclick="downloadResults()" class="text-sm disabled:opacity-40">Export TXT</button>
+                    </div>
+                </div>
+                <div class="bento-card p-5">
+                    <h3 class="font-bold text-lg mb-4">Input history</h3>
+                    <div id="input-history-list" class="space-y-2 overflow-y-auto max-h-96 custom-scrollbar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="js/stream-engine.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

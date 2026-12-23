@@ -47,13 +47,14 @@ window.setLimitType = function(type) {
         if(btn) btn.className = (t === type) ? "px-3 py-1.5 rounded-md text-[10px] font-bold uppercase transition-all bg-indigo-500 text-white shadow-lg transform scale-105" : "px-3 py-1.5 rounded-md text-[10px] font-bold uppercase transition-all text-gray-500 hover:text-white hover:bg-white/5";
     });
     if(dom.limitVal) {
-        dom.limitVal.disabled = type === 'none';
+        dom.limitVal.required=true; dom.limitVal.disabled = type === 'none';
         if (type === 'none') { dom.limitVal.value = ''; dom.limitVal.classList.add('opacity-50', 'cursor-not-allowed'); dom.limitVal.placeholder = '-'; } 
         else { dom.limitVal.classList.remove('opacity-50', 'cursor-not-allowed'); dom.limitVal.focus(); dom.limitVal.placeholder = '0'; }
     }
 }
 
 window.toggleInputMode = function() {
+    if(binding)return;
     inputMode = inputMode === 'keyboard' ? 'mouse' : 'keyboard';
     const isMouse = inputMode === 'mouse';
     document.getElementById('mode-icon').className = isMouse ? "fas fa-mouse" : "fas fa-keyboard";
@@ -65,6 +66,7 @@ window.toggleInputMode = function() {
 
 window.bindKey = function(k) {
     if (inputMode === 'mouse') return;
+    if(binding) document.getElementById('bind-'+binding).innerText='Change key';
     binding = k;
     const btn = document.getElementById('bind-' + k);
     btn.innerText = "...";
@@ -72,7 +74,17 @@ window.bindKey = function(k) {
 }
 
 window.toggleTestState = function() {
+    if(binding) return;
+    if(!isTesting && !dom.limitVal.disabled && !(Number.isInteger(+dom.limitVal.value)&&+dom.limitVal.value>0)){
+        dom.limitVal.focus(); dom.limitVal.reportValidity(); return;
+    }
+    if(isTesting){
+        dom.timeVal.innerText=((performance.now()-beginTime)/1000).toFixed(3)+' s';
+        for(const key of Object.keys(keyStates)) handleInput(key,false);
+    }
     isTesting = !isTesting;
+    document.querySelectorAll('#controls button,[id^="bind-"]').forEach(btn=>btn.disabled=isTesting);
+    dom.limitVal.readOnly=isTesting;
     if (isTesting) {
         let type = 'none';
         const limTime = document.getElementById('lim-time');
@@ -199,6 +211,7 @@ function loop(timestamp) {
     if (timestamp - lastDrawTime >= FPS_LIMIT) {
         const now = performance.now();
         dom.timeVal.innerText = ((now - beginTime) / 1000).toFixed(3) + " s";
+        checkLimits(now); if(!isTesting)return;
         drawChart();
         drawLiveHitErrors(now);
         lastDrawTime = timestamp;
@@ -285,7 +298,10 @@ window.downloadResults = function() {
 }
 
 document.addEventListener('keydown', e => {
-    if (e.repeat) return;
+    if (e.repeat || (!isTesting && !binding)) return;
+    if(binding && (e.code==='Escape'||e.code===keys[binding==='k1'?'k2':'k1'])){
+        document.getElementById('bind-'+binding).innerText='Change key'; binding=null; return;
+    }
     if (binding && inputMode === 'keyboard') {
         e.preventDefault(); keys[binding] = e.code;
         const name = e.code.replace(/Key|Digit/, '');
@@ -305,12 +321,15 @@ document.addEventListener('keyup', e => {
     }
 });
 document.addEventListener('mousedown', e => {
-    if (inputMode === 'mouse') {
+    if(e.target.closest('button:not(.pad),a,input'))return;
+    if (inputMode === 'mouse' || e.target.closest('.pad')) {
+        if(inputMode!=='mouse'){handleInput(e.target.id.slice(0,2),true);return;}
         if (e.button === 0) handleInput('k1', true);
         if (e.button === 2) handleInput('k2', true);
     }
 });
 document.addEventListener('mouseup', e => {
+    if(inputMode==='keyboard' && e.target.closest('.pad'))handleInput(e.target.id.slice(0,2),false);
     if (inputMode === 'mouse') {
         if (e.button === 0) handleInput('k1', false);
         if (e.button === 2) handleInput('k2', false);
